@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import jakarta.transaction.Transactional;
 import lombok.extern.apachecommons.CommonsLog;
 import pe.edu.cibertec.ciberpass.entity.Opcion;
 import pe.edu.cibertec.ciberpass.entity.Rol;
@@ -22,6 +23,7 @@ public class UsuarioSeguridadServiceImpl implements UserDetailsService {
 	@Autowired
 	private UsuarioRepository usuarioRepository;
 
+	@Transactional
 	@Override
 	public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
 		log.info(">>>loadUserByUsername >>> " + login);
@@ -29,6 +31,11 @@ public class UsuarioSeguridadServiceImpl implements UserDetailsService {
 		try {
 			Usuario objUsuario = usuarioRepository.findByLogin(login);
 			if (objUsuario != null) {
+				
+				if(objUsuario.getEstado() != 1) {
+					throw new UsernameNotFoundException("Usuario inactivo, no puede iniciar sesión");
+				}
+					
 				
 				log.info("==> Login =========== " + objUsuario);
 

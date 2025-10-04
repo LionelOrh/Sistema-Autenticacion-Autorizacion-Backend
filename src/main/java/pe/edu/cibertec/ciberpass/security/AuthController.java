@@ -26,7 +26,7 @@ public class AuthController {
 
 	    @Autowired
 	    private JwtProvider jwtProvider;
-	    
+	     
 	    
 	    @PostMapping("/login")
 	    public ResponseEntity<JwtDto> login(@RequestBody LoginUsuario loginUsuario){
