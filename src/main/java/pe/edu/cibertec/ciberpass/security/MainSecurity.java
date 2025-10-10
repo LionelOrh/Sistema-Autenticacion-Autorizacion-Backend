@@ -13,7 +13,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+
+import pe.edu.cibertec.ciberpass.util.AppSettings;
 
 @Configuration
 public class MainSecurity {
@@ -53,26 +54,28 @@ public class MainSecurity {
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
 	    http.csrf(csrf -> csrf.disable())
+	        .cors(cors -> cors.configurationSource(request -> {
+	            var corsConfig = new org.springframework.web.cors.CorsConfiguration();
+	            corsConfig.setAllowedOrigins(java.util.List.of(AppSettings.URL_CROSS_ORIGIN));
+	            corsConfig.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+	            corsConfig.setAllowedHeaders(java.util.List.of("*"));
+	            corsConfig.setAllowCredentials(true);
+	            return corsConfig;
+	        }))
 	        .authorizeHttpRequests(auth -> auth
-	            // Permitir acceso público a las imágenes en /uploads/**
-	        		.requestMatchers(new AntPathRequestMatcher("/uploads/**")).permitAll()
-	            // Permitir acceso público a las rutas de autenticación
-	            .requestMatchers("/url/auth/**").permitAll()
-	            // Permitir acceso público a otras rutas
-	            .requestMatchers("/url/**").permitAll()
-	            // Proteger todas las demás rutas
+	            .requestMatchers("/uploads/**").permitAll()
+	            .requestMatchers("/url/auth/**").permitAll() // solo login/register
+	            
 	            .anyRequest().authenticated()
 	        )
 	        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-	        .exceptionHandling(exp -> exp
-	            // Aplicar JwtEntryPoint solo a rutas protegidas
-	            .authenticationEntryPoint(jwtEntryPoint)
-	        );
+	        .exceptionHandling(exp -> exp.authenticationEntryPoint(jwtEntryPoint));
 
 	    http.authenticationProvider(authenticationProvider());
 	    http.addFilterBefore(jwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
 
 	    return http.build();
 	}
+
 
 }
